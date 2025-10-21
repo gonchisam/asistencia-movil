@@ -45,5 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+	<key>NSLocationWhenInUseUsageDescription</key>
+    <string>Esta app necesita tu ubicación para registrar tu asistencia.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>Esta app necesita tu ubicación para registrar tu asistencia.</string>
 </dict>
 </plist>

@@ -1,8 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:asistencia/screens/login_screen.dart';
+import 'package:provider/provider.dart';
+
+import 'providers/auth_provider.dart';
+import 'services/api_service.dart';
+import 'services/storage_service.dart';
+
+import 'screens/splash_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  // Instanciamos nuestros servicios
+  final storageService = StorageService();
+  final apiService = ApiService();
+
+  runApp(
+    // 1. Declaramos los Providers aquí, en el punto más alto
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => AuthProvider(apiService, storageService),
+        ),
+        // Si quisieras proveer el ApiService directamente (opcional):
+        // Provider(create: (context) => apiService),
+      ],
+      child: const MyApp(), // 2. 'MyApp' ahora es un 'child'
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -11,33 +35,50 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Control de Asistencia',
+      title: 'Asistencia App',
       debugShowCheckedModeBanner: false,
-      // Definimos un tema visual limpio y profesional para la app
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-        // Estilo para los botones en toda la app
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.deepPurple,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-        // Estilo para los campos de texto
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        ),
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      // La pantalla inicial de nuestra aplicación será el Login
-      home: const LoginScreen(),
+      // 3. ¡LA CORRECCIÓN CLAVE!
+      // Usamos un Widget 'AuthGate' que se sienta DEBAJO de los providers
+      // y es el único responsable de decidir qué pantalla mostrar.
+      home: const AuthGate(),
+      // 4. Definimos las rutas (aunque 'AuthGate' manejará la lógica principal)
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/home': (context) => const HomeScreen(),
+      },
     );
+  }
+}
+
+/// Este nuevo Widget 'AuthGate' se sienta DEBAJO de los providers
+/// y ahora SÍ tiene acceso al 'context' correcto.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // 5. Escuchamos al AuthProvider
+    final auth = Provider.of<AuthProvider>(context);
+
+    // Decidimos qué pantalla mostrar
+    switch (auth.status) {
+      case AuthStatus.uninitialized:
+      case AuthStatus.loading:
+      // Muestra Carga...
+        return const SplashScreen();
+      case AuthStatus.authenticated:
+      // Logueado -> Muestra Home
+      // Usar 'HomeScreen' directamente aquí SÍ funciona
+      // porque 'AuthGate' está *dentro* del árbol de MultiProvider.
+        return const HomeScreen();
+      case AuthStatus.unauthenticated:
+      default:
+      // No logueado -> Muestra Login
+        return const LoginScreen();
+    }
   }
 }

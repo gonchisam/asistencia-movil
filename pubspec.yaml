@@ -11,21 +11,37 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Iconos para la interfaz
-  cupertino_icons: ^1.0.2
+  # Para hacer llamadas HTTP a tu API de Laravel
+  http: ^1.2.1
 
-  # Para hacer llamadas a la API de Laravel
-  http: ^1.1.0
+  # Para guardar el token de autenticación de forma segura
+  flutter_secure_storage: ^9.0.0
 
-  # Para obtener la ubicación GPS del dispositivo
-  geolocator: ^10.1.0
+  # Para manejar el estado de autenticación (saber si el usuario está logueado)
+  provider: ^6.1.2
 
-  # Para guardar el token de sesión de forma segura
-  shared_preferences: ^2.2.2
+  # Para obtener la geolocalización (lo usaremos después)
+  geolocator: ^11.0.0
+
+  # (Opcional, pero útil para mostrar alertas bonitas)
+  # quickalert: ^1.1.0
+
+  quickalert: ^1.1.0 # <-- AÑADE ESTA LÍNEA
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1 # <-- AÑADE ESTA LÍNEA
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/logo/logo-saca.jpg" # <-- ¡LA RUTA A TU LOGO!
+  min_sdk_android: 21
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/logo/
